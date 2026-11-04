@@ -1,11 +1,10 @@
 #include <Arduino.h>
-#include "bluetooth.h"
+#include "iot_benchmark.h"
 
 void setup() {
-  Serial.begin(115200);
-  bluetoothBleServerSetup();
+  iot_benchmark::setup();
 }
 
 void loop() {
-  bluetoothBleServerLoop();
+  iot_benchmark::loop();
 }

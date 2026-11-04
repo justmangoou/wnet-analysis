@@ -1,0 +1,7 @@
+matplotlib>=3.7
+pandas>=2.0
+pyshark>=0.6
+seaborn>=0.13
+paho-mqtt>=2.0
+aiocoap>=0.4
+pyserial>=3.5

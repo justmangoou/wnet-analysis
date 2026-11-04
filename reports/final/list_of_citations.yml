@@ -1,0 +1,26 @@
+rfc7252:
+  type: Report
+  title: The Constrained Application Protocol (CoAP)
+  author: ["Shelby, Zach", "Hartke, Klaus", "Bormann, Carsten"]
+  date: 2014
+  organization: IETF
+  serial-number: RFC 7252
+
+mqtt311:
+  type: Misc
+  title: MQTT Version 3.1.1, OASIS Standard
+  author: OASIS
+  date: 2014
+
+rfc9110:
+  type: Report
+  title: HTTP Semantics
+  author: ["Fielding, Roy", "Nottingham, Mark", "Reschke, Julian"]
+  date: 2022
+  organization: IETF
+  serial-number: RFC 9110
+
+esp32:
+  type: Misc
+  title: ESP32 Series Datasheet
+  author: Espressif Systems

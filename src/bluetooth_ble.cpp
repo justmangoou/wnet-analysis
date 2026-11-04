@@ -162,6 +162,19 @@ void bluetoothBleServerLoop() {
 // Client: scan for the service, connect, then write Serial lines.
 static BLEClient* bleClient = nullptr;
 static BLERemoteCharacteristic* remoteMessage = nullptr;
+static bool notificationLineStart = true;
+
+static void receiveServerData(BLERemoteCharacteristic*, uint8_t* data,
+                              size_t length, bool) {
+  for (size_t i = 0; i < length; ++i) {
+    if (notificationLineStart) {
+      Serial.print("[BLE RX] ");
+      notificationLineStart = false;
+    }
+    Serial.write(data[i]);
+    if (data[i] == '\n') notificationLineStart = true;
+  }
+}
 static const size_t bleMaxLength = 20;  // Fits the default BLE ATT MTU.
 static char bleLine[bleMaxLength + 1];
 static size_t bleLength = 0;
@@ -186,13 +199,19 @@ static bool connectToServer() {
     bleClient->getServices();  // Rediscover handles after a server restart.
     BLERemoteService* service = bleClient->getService(BLE_SERVICE_UUID);
     remoteMessage = service ? service->getCharacteristic(BLE_MESSAGE_UUID) : nullptr;
-    if (remoteMessage && remoteMessage->canWrite() && remoteMessage->canRead()) {
+    BLERemoteCharacteristic* notifications =
+        service ? service->getCharacteristic(BLE_NOTIFY_UUID) : nullptr;
+    if (remoteMessage && remoteMessage->canWrite() && remoteMessage->canRead() &&
+        notifications && notifications->canNotify() &&
+        notifications->getDescriptor(BLEUUID(static_cast<uint16_t>(0x2902)))) {
+      notificationLineStart = true;
+      notifications->registerForNotify(receiveServerData);
       connected = true;
       break;
     }
     remoteMessage = nullptr;
     bleClient->disconnect();
-    Serial.println("[BLE] Required readable/writable characteristic not found");
+    Serial.println("[BLE] Required read/write or notify characteristic missing");
   }
   scan->clearResults();
   return connected;
