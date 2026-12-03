@@ -1,0 +1,6 @@
+# Wireshark coloring rules for the HTTP / MQTT / CoAP showcase (colors are 16-bit RGB).
+@HTTP (TCP 8080)@tcp.port == 8080@[65535,56000,40000][0,0,0]
+@MQTT (TCP 1883)@tcp.port == 1883@[40000,60000,40000][0,0,0]
+@CoAP (UDP 5683)@udp.port == 5683@[40000,52000,65535][0,0,0]
+@TCP SYN/FIN/RST@tcp.flags.syn == 1 or tcp.flags.fin == 1 or tcp.flags.reset == 1@[50000,50000,50000][0,0,0]
+@TCP retransmission@tcp.analysis.retransmission@[65535,20000,20000][65535,65535,65535]

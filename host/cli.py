@@ -225,6 +225,10 @@ def cmd_demo_replay(args: list[str]) -> int:
     return py("host.demo", *cmd)
 
 
+def cmd_showcase(args: list[str]) -> int:
+    return py("host.showcase", *args)
+
+
 def cmd_test(args: list[str]) -> int:
     return py("pytest", *args)
 
@@ -296,6 +300,7 @@ COMMANDS: tuple[Command, ...] = (
     Command("pdf", "pdf", "Compile the Typst report to PDF", "Experiment", cmd_pdf),
     Command("demo", "demo [args]", "Live terminal dashboard from the ESP32 (flash demo first)", "Demo", cmd_demo),
     Command("demo-replay", "demo-replay [FILE] [--speed N]", "Dashboard from a saved log, no hardware (default speed 20)", "Demo", cmd_demo_replay),
+    Command("showcase", "showcase [--replay]", "Multi-window live demo: Wireshark, tshark, receivers, RTT", "Demo", cmd_showcase),
     Command("test", "test [args]", "Run the pytest suite", "Quality", cmd_test),
     Command("lint", "lint", "Check the Python code with ruff", "Quality", cmd_lint),
     Command("fmt", "fmt", "Format the Python code with ruff", "Quality", cmd_fmt),

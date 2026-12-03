@@ -150,6 +150,7 @@ def find_tool(name: str) -> str | None:
     dirs = {
         "dumpcap": ["Wireshark"],
         "tshark": ["Wireshark"],
+        "wireshark": ["Wireshark"],
         "mosquitto": ["mosquitto"],
         "typst": [],
     }.get(name, [])

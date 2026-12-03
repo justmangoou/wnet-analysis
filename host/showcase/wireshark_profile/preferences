@@ -1,0 +1,12 @@
+# Profile "wnet-showcase": readable columns, no name resolution (raw IPs and ports on screen).
+gui.column.format:
+	"No.", "%m",
+	"Time", "%t",
+	"Source", "%s",
+	"Destination", "%d",
+	"Protocol", "%p",
+	"Length", "%L",
+	"Info", "%i"
+nameres.network_name: FALSE
+nameres.transport_name: FALSE
+gui.packet_list_colorize: TRUE
