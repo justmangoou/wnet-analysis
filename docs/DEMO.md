@@ -99,13 +99,13 @@ If anything is red at T-5 min, go to plan B right away.
 |------|--------|-------------|--------------|
 | 0:00 | dashboard | `r` to reset | "An ESP32 sends the same 51-byte sensor sample over three protocols, one after another, every second. The dashboard shows what the ESP32 measures with its own clock." |
 | 0:30 | three panels | point at the big numbers | "Big number: median round-trip time. Median means half the messages were faster than this. p95 means 95 percent were faster: it shows the bad tail that users feel. A good median with a bad p95 means jitter." |
-| 1:00 | HTTP panel | point at HTTP | "HTTP is the slowest. Every request carries text headers and sits on TCP: connection state, ACKs, and a response. We keep the connection alive, so this is not even the handshake cost." |
+| 1:00 | HTTP panel | point at HTTP | "HTTP costs the most bytes. Every request carries text headers and sits on TCP: connection state, ACKs, and a response. We keep the connection alive, so this is not even the handshake cost." |
 | 1:30 | MQTT panel | point at MQTT | "MQTT has a persistent connection to the broker and a tiny 2-byte header. We use QoS 1, so the time includes the broker's acknowledgement. It is a real round trip, not just a local call." |
 | 2:00 | CoAP panel | point at CoAP | "CoAP runs on UDP with a 4-byte header, so it is the lightest on the wire. The price: no connection. Reliability is added by CoAP itself: a CON message is resent with the same message ID until the ACK arrives, up to 3 times. If all of them are lost, the sample is lost." |
 | 2:30 | comparison panel | point at bytes bars | "Bytes on the wire per delivered message, measured from the packet capture: HTTP costs several times more than MQTT or CoAP." |
 | 3:00 | experiment (a) | stop the broker | see below |
 | 3:45 | experiment (b) | cover the ESP32 | see below |
-| 4:30 | dashboard | `p` to freeze | "Summary: MQTT wins on latency, CoAP on bytes, HTTP is the most convenient but the most expensive, and the network decides the tails. Full data and method are in the report." |
+| 4:30 | dashboard | `p` to freeze | "Summary: latencies are within a few milliseconds, CoAP wins on bytes, HTTP is the most convenient but the most expensive, and the network decides the tails. Full data and method are in the report." |
 | 5:00 | | `q` or leave it running | Questions. |
 
 Keep the sentences short. Do not read the numbers aloud; point at them.
@@ -220,9 +220,9 @@ what the axis is, which protocol is where, why.
 
 | Question | Short answer |
 |----------|--------------|
-| Why is MQTT RTT so low? | One persistent TCP connection, a 2-byte fixed header, and a fast C broker (Mosquitto) on the same LAN. No handshake per message. Caveat: our HTTP and CoAP servers are Python, so part of their RTT is server code, not protocol. We state this as a limitation. |
+| Why are the RTTs so close? | Each is one request and one reply on a warm path. MQTT has one persistent TCP connection, a 2-byte fixed header, and a fast C broker (Mosquitto) on the same LAN. No handshake per message. Caveat: our HTTP and CoAP servers are Python, so part of their RTT is server code, not protocol. We state this as a limitation. |
 | Is `micros()` accurate enough? | It has 1 us resolution and one clock measures both start and stop, so no clock sync is needed. The 32-bit value wraps every 71 minutes; unsigned subtraction handles it. Task scheduling adds some microseconds, which is negligible against milliseconds of Wi-Fi. |
-| Why rotate the protocol order? | So no protocol is always first (cold ARP/TCP state) or always last. Otherwise the order itself would bias the result. |
+| Why shuffle the protocol order? | So no protocol is always first (cold ARP/TCP state) or always last. Otherwise the order itself would bias the result. |
 | Why QoS 1 and not QoS 0? | QoS 0 has no acknowledgement: the "RTT" would only be the local send call (our legacy run did exactly that and looked unrealistically fast). QoS 1 waits for `PUBACK`, comparable to the HTTP `204` and CoAP `2.04`. |
 | Why exclude the warm-up? | The first sample pays one-time costs: ARP, TCP connect, MQTT session. We want steady-state behaviour. Wire statistics still count every frame. |
 | Why CoAP confirmable (CON)? | CON gets an ACK/response, so the RTT is a real round trip. A non-confirmable message has no response to time. |
@@ -230,11 +230,11 @@ what the axis is, which protocol is where, why.
 | What about TLS / DTLS? | Not measured. TLS (HTTPS, MQTTS) and DTLS (CoAPS) add handshakes and bigger frames and would raise bytes and the first-message latency. Listed as future work. |
 | Energy? | Not measured. We turned Wi-Fi modem sleep off for stable latency, which is not how a battery device runs. Future work: a current meter, with sleep on. |
 | Would a congested network change the results? | Yes, likely larger tails for all, and more loss for CoAP. We used a quiet network. Experiment (b) is a small preview. |
-| Why is loss only in CoAP? | UDP itself does not retransmit. CoAP does it in the application layer (we resend a CON message up to 3 times within 2 s, with doubling timeouts), so it only loses a sample when all attempts fail. TCP (HTTP, MQTT) retransmits lost segments, so loss shows up as retransmitted frames and higher latency instead (the legacy HTTP capture had 340 retransmitted frames and still delivered everything). |
+| How is loss handled? (final runs lost nothing; legacy CoAP lost 9) | UDP itself does not retransmit. CoAP does it in the application layer (we resend a CON message up to 3 times within 2 s, with doubling timeouts), so it only loses a sample when all attempts fail. TCP (HTTP, MQTT) retransmits lost segments, so loss shows up as retransmitted frames and higher latency instead (the legacy HTTP capture had 340 retransmitted frames and still delivered everything). |
 | How do you measure loss? | From the packet capture: sequence numbers sent by the ESP32 that never appear on the laptop's interface, independent of the ESP32 log. |
 | How do you know the numbers are repeatable? | One command re-runs everything; every run is stored with its label, config and Wi-Fi channel; tests pin the legacy numbers. We report the run id in the paper. |
 | Is the sample size enough? | 1000 per protocol per run. Medians are stable; p99 is based on about 10 samples, so treat it as indicative. |
-| Which protocol would you choose? | By requirement: MQTT for latency and many small messages, CoAP for constrained devices and minimal bytes when occasional loss is acceptable, HTTP when interoperability with web services matters more than cost. |
+| Which protocol would you choose? | By requirement: MQTT for publish/subscribe and many small messages, CoAP for constrained devices and minimal bytes when occasional loss is acceptable, HTTP when interoperability with web services matters more than cost. |
 
 ## During the talk
 

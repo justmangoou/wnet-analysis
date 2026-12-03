@@ -24,3 +24,21 @@ esp32:
   type: Misc
   title: ESP32 Series Datasheet
   author: Espressif Systems
+
+thangavel2014:
+  type: Article
+  title: Performance evaluation of MQTT and CoAP via a common middleware
+  author: ["Thangavel, Dinesh", "Ma, Xiaoping", "Valera, Alvin", "Tan, Hwee-Xian", "Tan, Colin Keng-Yan"]
+  date: 2014
+  parent:
+    type: Proceedings
+    title: IEEE Ninth International Conference on Intelligent Sensors, Sensor Networks and Information Processing (ISSNIP)
+
+naik2017:
+  type: Article
+  title: "Choice of effective messaging protocols for IoT systems: MQTT, CoAP, AMQP and HTTP"
+  author: "Naik, Nitin"
+  date: 2017
+  parent:
+    type: Proceedings
+    title: IEEE International Systems Engineering Symposium (ISSE)

@@ -1,1 +1,105 @@
-{"run": null, "protocols": null}
+{
+  "run": {
+    "id": "20261128-230646",
+    "date": "2026-11-28",
+    "label": "fix check",
+    "esp_ip": "192.168.36.188",
+    "host_ip": "192.168.36.185",
+    "wifi": {
+      "channel": 6,
+      "rssi_dbm": -54,
+      "ssid": "Mango_Test_Router"
+    },
+    "config": {
+      "warmup": 1,
+      "cycles": 100,
+      "burst": 10,
+      "gap_ms": 25,
+      "cycle_gap_ms": 1000
+    },
+    "samples_per_protocol": 1000
+  },
+  "protocols": {
+    "HTTP": {
+      "rtt_ms": {
+        "mean": 20.24,
+        "median": 18.47,
+        "p95": 31.77,
+        "p99": 60.22,
+        "min": 8.81,
+        "max": 189.93,
+        "std": 10.07,
+        "n": 999
+      },
+      "esp_sent": 999,
+      "esp_ok": 999,
+      "esp_failed": 0,
+      "wire": {
+        "delivered": 1000,
+        "missing": 0,
+        "loss_pct": 0.0,
+        "duplicates": 0,
+        "payload_b": 50.89,
+        "wire_b_per_msg": 483.52,
+        "overhead_b": 432.63,
+        "overhead_x": 8.5,
+        "frames_per_msg": 3.46,
+        "retx_frames": 0
+      }
+    },
+    "MQTT": {
+      "rtt_ms": {
+        "mean": 22.71,
+        "median": 21.12,
+        "p95": 35.26,
+        "p99": 75.48,
+        "min": 10.29,
+        "max": 225.11,
+        "std": 12.93,
+        "n": 999
+      },
+      "esp_sent": 999,
+      "esp_ok": 999,
+      "esp_failed": 0,
+      "wire": {
+        "delivered": 1000,
+        "missing": 0,
+        "loss_pct": 0.0,
+        "duplicates": 0,
+        "payload_b": 50.89,
+        "wire_b_per_msg": 263.82,
+        "overhead_b": 212.92,
+        "overhead_x": 4.18,
+        "frames_per_msg": 3.4,
+        "retx_frames": 1
+      }
+    },
+    "CoAP": {
+      "rtt_ms": {
+        "mean": 19.77,
+        "median": 17.78,
+        "p95": 34.67,
+        "p99": 67.93,
+        "min": 7.83,
+        "max": 109.69,
+        "std": 10.18,
+        "n": 999
+      },
+      "esp_sent": 999,
+      "esp_ok": 999,
+      "esp_failed": 0,
+      "wire": {
+        "delivered": 1000,
+        "missing": 0,
+        "loss_pct": 0.0,
+        "duplicates": 0,
+        "payload_b": 50.89,
+        "wire_b_per_msg": 172.89,
+        "overhead_b": 122.0,
+        "overhead_x": 2.4,
+        "frames_per_msg": 2.0,
+        "retx_frames": 0
+      }
+    }
+  }
+}

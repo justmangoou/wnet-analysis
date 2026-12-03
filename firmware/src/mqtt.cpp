@@ -31,8 +31,8 @@ void mqtt_setup() {
   static char uri[64];
   snprintf(uri, sizeof(uri), "mqtt://%s:%u", config.mqtt_host, config.mqtt_port);
   esp_mqtt_client_config_t cfg = {};
-  cfg.broker.address.uri = uri;
-  cfg.credentials.client_id = "esp32-network-benchmark";
+  cfg.uri = uri;
+  cfg.client_id = "esp32-network-benchmark";
   client = esp_mqtt_client_init(&cfg);
   esp_mqtt_client_register_event(client, MQTT_EVENT_ANY, on_event, nullptr);
   esp_mqtt_client_start(client);

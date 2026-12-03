@@ -16,6 +16,17 @@ bool connect_wifi() {
     return true;
   }
   if (was_connected) Serial.println("[WIFI] reconnecting");
+  static bool logging_reason = false;
+  if (!logging_reason) {
+    // 15/202 = wrong password, 201 = network not found (ESP32 is 2.4 GHz only).
+    WiFi.onEvent(
+        [](arduino_event_id_t, arduino_event_info_t info) {
+          Serial.printf("[WIFI] disconnected reason=%d\n",
+                        static_cast<int>(info.wifi_sta_disconnected.reason));
+        },
+        ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+    logging_reason = true;
+  }
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);  // power save would add tens of ms of latency jitter
   WiFi.begin(config.wifi_ssid, config.wifi_password);
@@ -25,7 +36,11 @@ bool connect_wifi() {
     delay(500);
   }
 
-  return WiFi.status() == WL_CONNECTED;
+  if (WiFi.status() == WL_CONNECTED) return true;
+  // Without this the board looks dead: callers retry forever.
+  Serial.printf("[WIFI] connect failed status=%d ssid=%s, retrying\n",
+                static_cast<int>(WiFi.status()), config.wifi_ssid);
+  return false;
 }
 
 void print_wifi_characteristics() {

@@ -197,7 +197,7 @@ def plot(summary: pd.DataFrame, output: Path) -> None:
     axis.set_ylim(0, summary.Wire_B_per_msg.max() * 1.18)
     axis.set_ylabel("Byte trên đường truyền / bản tin")
     axis.set_title("Chi phí truyền một bản tin (tất cả khung hai chiều)")
-    axis.legend(loc="center right")
+    axis.legend(loc="upper right")
     fig.tight_layout()
     fig.savefig(output / "wire_bytes_per_message.png", dpi=DPI)
     plt.close(fig)

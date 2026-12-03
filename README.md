@@ -6,8 +6,8 @@ An ESP32 sends the same ~51-byte JSON sensor sample
 (`{"seq":1,"ts":...,"temp":25,"humid":60}`) to a laptop on the same 2.4 GHz Wi-Fi
 network, once over **HTTP** (`POST /telemetry`, keep-alive, server answers `204`),
 once over **MQTT** (QoS 1, broker answers `PUBACK`) and once over **CoAP**
-(confirmable `PUT /telemetry`, server answers `2.04`). The protocol order rotates on
-every sample. We measure three things: round-trip time (RTT, measured on the ESP32 with
+(confirmable `PUT /telemetry`, server answers `2.04`). The protocol order is shuffled in
+blocks of six samples, covering all six orders. We measure three things: round-trip time (RTT, measured on the ESP32 with
 `micros()`), bytes on the wire per delivered message, and message loss (both from a
 packet capture analysed with `tshark`). The goal is a fair, repeatable comparison that
 anyone can re-run with one command. The written report is a Vietnamese IEEE two-column
@@ -20,7 +20,7 @@ paper whose tables and figures fill in automatically from the measured data.
  +----------------------+   Wi-Fi 2.4GHz   +-------------------------------------+
  | sample every ~25 ms  |  HTTP  :8080 --> | HTTP server        (204)            |
  | HTTP  | MQTT | CoAP  |  MQTT  :1883 --> | Mosquitto broker   (PUBACK)         |
- | order rotates        |  CoAP  :5683 --> | aiocoap server     (2.04)           |
+ | order shuffled       |  CoAP  :5683 --> | aiocoap server     (2.04)           |
  | RTT = micros()       |                  | dumpcap  --> capture.pcapng         |
  +----------+-----------+                  +-----------------+-------------------+
             | USB serial 115200                              |

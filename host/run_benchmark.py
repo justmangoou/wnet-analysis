@@ -36,7 +36,7 @@ from host.config import (
 )
 from host.logformat import PROTOCOLS, LogParser, Sample, WifiInfo
 from host.receivers import ReceiverError, start_receivers
-from host.serial_reader import read_serial_until_done
+from host.serial_reader import hold_in_reset, read_serial_until_done
 
 
 def capture_filter(ports: dict[str, str]) -> str:
@@ -354,8 +354,12 @@ def run_live(args: argparse.Namespace, cfg: Settings, run_dir: Path, meta: dict)
     print(f"Run directory: {run_dir}")
     proc = None
     rx = None
+    device = None
     progress = Progress(total, cfg.host_ip())
     try:
+        if not args.no_reset:
+            # Stop a still-running ESP32 so its old samples do not reach this run.
+            device = hold_in_reset(port, args.baud)
         rx = start_receivers(
             cfg.HTTP_PORT,
             "127.0.0.1",
@@ -378,6 +382,7 @@ def run_live(args: argparse.Namespace, cfg: Settings, run_dir: Path, meta: dict)
             reset=not args.no_reset,
             timeout_s=timeout,
             save_to=run_dir / "serial.log",
+            device=device,
         )
         progress.render(final=True)
         meta["end"] = datetime.now().isoformat(timespec="seconds")
@@ -398,6 +403,8 @@ def run_live(args: argparse.Namespace, cfg: Settings, run_dir: Path, meta: dict)
                 f"HTTP keep-alive OK: {rx.http_connections} TCP connection(s), {http_msgs} messages"
             )
     finally:
+        if device is not None:
+            device.close()
         if proc is not None:
             stop_capture(proc)
         if rx is not None:

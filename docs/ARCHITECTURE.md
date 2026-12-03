@@ -7,7 +7,7 @@ For usage see [HOWTO.md](HOWTO.md). For the presentation see [DEMO.md](DEMO.md).
 
 ```
                     firmware/ (ESP32)
-   sample JSON -> HTTP | MQTT | CoAP (order rotates) -> RTT via micros()
+   sample JSON -> HTTP | MQTT | CoAP (order shuffled) -> RTT via micros()
         |                         |
         | Wi-Fi 2.4 GHz           | USB serial, 115200 baud
         v                         v
@@ -166,7 +166,7 @@ placeholders.
 | `host/analyze_wire.py` | pcap via `tshark` to `wire_summary.csv` and three wire figures. |
 | `host/export_report.py` | CSV and meta to `results.json`; with `--to-report` copy results and figures into `report/`. |
 | `host/demo/` | Terminal dashboard: `sources.py` (serial or replay), `state.py` (statistics), `render.py` (rich layout), `__main__.py` (keys, plain mode). |
-| `firmware/src/main.cpp` | Setup, bench/demo loops, protocol order rotation, `[BOOT]`/`[DONE]`. |
+| `firmware/src/main.cpp` | Setup, bench/demo loops, block-shuffled protocol order, `[BOOT]`/`[DONE]`. |
 | `firmware/src/wifi_link.cpp` | Join Wi-Fi, modem sleep off, `[WIFI]` lines. |
 | `firmware/src/{http,mqtt,coap}.cpp` | One sender per protocol with the RTT measurement and log lines. |
 | `firmware/src/payload.cpp` | The JSON sample (`seq`, `ts`, `temp`, `humid`). |
@@ -191,7 +191,7 @@ Example: add `AMQP` or `HTTPS`. Work through this list in order and run `./run.s
    - Print exactly the contract lines: `[<PROTO>] seq=N ... RTT=<us> us (<ms> ms)`;
      `RTT=0` on failure.
    - Declare it in `firmware/include/protocols.h`, add setup if needed, and add a
-     third-to-fourth case in `send_sample()` in `main.cpp`. Change the rotation from
+     third-to-fourth case in `send_sample()` in `main.cpp`. Extend `kOrders` and change
      `% 3` / `i < 3` to `% 4` / `i < 4`.
    - Add a port macro to `main.h` and `.env.example` (and `INT_KEYS` in `firmware/pio_env.py`
      and `Settings` in `host/config.py`). Add any library to `lib_deps` in `firmware/platformio.ini`.

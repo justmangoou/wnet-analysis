@@ -37,8 +37,14 @@ void coap_loop() { coap.loop(); }
 bool send_coap(uint32_t sequence_number, const char* payload, size_t length) {
   coap_response_received = false;
   coap_request_started_us = micros();
-  const uint16_t message_id = coap.put(
-      config.coap_host, config.coap_port, config.coap_path, payload, length);
+  // coap-simple picks random message IDs, which repeat within one run; the
+  // server then drops the sample as a duplicate (RFC 7252 section 4.5).
+  static uint16_t next_message_id = static_cast<uint16_t>(esp_random());
+  if (++next_message_id == 0) ++next_message_id;  // 0 means "send failed"
+  const uint16_t message_id = coap.send(
+      config.coap_host, config.coap_port, config.coap_path, COAP_CON, COAP_PUT,
+      nullptr, 0, reinterpret_cast<const uint8_t*>(payload), length, COAP_NONE,
+      next_message_id);
 
   coap_pending_message_id = message_id;
   uint8_t retransmits = 0;

@@ -450,7 +450,7 @@ Know these points and defend them.
 |---------------|-----|
 | Same payload (~51 bytes JSON) for all protocols | Removes payload size as a variable. |
 | Same sample goes out over all three protocols, one after another | Same moment, same radio conditions. |
-| Order rotates with `seq` (`(seq + i) mod 3`) | No protocol is always first (cold ARP/TCP/cache) or last. |
+| All 6 protocol orders shuffled in blocks of 6 samples (fixed seed) | No protocol is always first (cold ARP/TCP/cache) or last. |
 | Wi-Fi modem sleep off (`WiFi.setSleep(false)`) | Power save adds tens of ms of random latency. |
 | HTTP keep-alive (one persistent socket, request sent in one write, server speaks HTTP/1.1) | MQTT keeps one TCP connection, so HTTP must too. The old firmware did not (a new connection per request, 303 connections for 303 messages), which inflated its HTTP numbers. `bench` prints how many TCP connections HTTP used so you can check. The Arduino `HTTPClient` was dropped because it sent header and body as two segments, adding about 40 ms of server delayed ACK to every RTT (measured: 71 ms with it, 10 ms with one write). |
 | MQTT QoS 1 (esp-mqtt) | QoS 0 has no acknowledgement; the RTT would be only the local send call. QoS 1 waits for `PUBACK`, comparable to the HTTP `204` and the CoAP `2.04`. |

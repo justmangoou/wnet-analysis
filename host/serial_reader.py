@@ -18,6 +18,16 @@ def reset_device(device) -> None:
     device.rts = False
 
 
+def hold_in_reset(port: str, baud: int = 115200):
+    """Open `port` and keep the ESP32 stopped until `reset_device` is called on the result."""
+    import serial
+
+    device = serial.Serial(port, baud, timeout=0.5)
+    device.dtr = False
+    device.rts = True
+    return device
+
+
 def read_serial_until_done(
     port: str,
     baud: int = 115200,
@@ -26,23 +36,23 @@ def read_serial_until_done(
     timeout_s: float | None = None,
     save_to: Path | None = None,
     stop_event: threading.Event | None = None,
+    device=None,
 ) -> tuple[list[str], str]:
     """Read lines from `port` until one of the stop conditions is met.
 
     Stops when the firmware prints `[DONE]`, `on_line(line)` returns True, `stop_event` is set,
     `timeout_s` elapses or Ctrl+C is pressed. Returns (lines, reason) with reason in
     {"done", "callback", "stopped", "timeout", "interrupted"}. Raises RuntimeError if the port
-    cannot be opened at all.
+    cannot be opened at all. `device` is an already open port (see `hold_in_reset`).
     """
     import serial
 
     lines: list[str] = []
     parser = LogParser()
-    device = None
     deadline = time.monotonic() + timeout_s if timeout_s else None
     log_file = save_to.open("w", encoding="utf-8") if save_to else None
     reason = "interrupted"
-    opened_once = False
+    opened_once = device is not None
     started = time.monotonic()
     try:
         while True:
@@ -56,9 +66,10 @@ def read_serial_until_done(
                 if device is None:
                     device = serial.Serial(port, baud, timeout=0.5)
                     opened_once = True
-                    if reset:
-                        reset_device(device)
-                        reset = False
+                if reset:
+                    device.reset_input_buffer()  # drop output from before the restart
+                    reset_device(device)
+                    reset = False
                 raw = device.readline()
             except (serial.SerialException, OSError) as exc:
                 # USB-serial chips drop out briefly when the ESP32 resets; reopen.
